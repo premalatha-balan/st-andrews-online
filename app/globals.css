@@ -1,0 +1,37 @@
+:root { --ink:#1d2430; --muted:#5b6472; --brand:#8a1538; --line:#e3e1dc; --bg:#faf9f6; --card:#fff }
+* { box-sizing: border-box }
+body { margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink); background:var(--bg) }
+a { color:var(--brand) }
+header { display:flex; justify-content:space-between; padding:14px 16px; background:var(--brand) }
+header a { color:#fff; text-decoration:none; font-weight:600 }
+main { max-width:1080px; margin:0 auto; padding:16px }
+footer { max-width:1080px; margin:0 auto; padding:24px 16px; color:var(--muted); font-size:13px }
+h1 { font-size:clamp(1.5rem,4vw,2.1rem); line-height:1.2; margin:8px 0 }
+.lead, .count, .small { color:var(--muted) }
+.small { font-size:14px }
+.search { width:100%; padding:14px; font-size:16px; border:2px solid var(--line); border-radius:10px }
+.search:focus { border-color:var(--brand); outline:none }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 }
+.chips button { font:inherit; font-size:14px; padding:8px 12px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink); cursor:pointer }
+.chips button[aria-pressed="true"] { background:var(--brand); border-color:var(--brand); color:#fff }
+.toggle { display:inline-flex; gap:8px; align-items:center }
+.split { display:flex; flex-direction:column; gap:16px }
+.list { list-style:none; margin:0; padding:0 }
+.list a { display:block; padding:12px; margin-bottom:8px; background:var(--card); border:1px solid var(--line); border-radius:10px; text-decoration:none; color:var(--ink) }
+.list a:hover { border-color:var(--brand) }
+.list span { display:block; color:var(--muted); font-size:14px }
+.none { color:var(--muted) }
+.map { height:320px; border-radius:10px; border:1px solid var(--line); order:-1; z-index:0 }
+@media (min-width:800px) {
+  .split { display:grid; grid-template-columns:360px 1fr; align-items:start }
+  .map { order:0; position:sticky; top:12px; height:calc(100vh - 24px) }
+}
+article { max-width:640px }
+article .map { height:300px; position:static }
+dt { font-weight:600; margin-top:10px }
+dd { margin:0 }
+.actions { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 }
+.actions a { padding:10px 14px; border:1px solid var(--brand); border-radius:8px; text-decoration:none }
+.badge { font-size:13px; padding:2px 8px; border-radius:999px; margin-left:6px }
+.badge.open { background:#dcf3e3; color:#14622e }
+.badge.shut { background:#eee; color:#555 }

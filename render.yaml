@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: st-andrews-online
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: out
