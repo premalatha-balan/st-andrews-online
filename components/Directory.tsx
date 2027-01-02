@@ -58,7 +58,7 @@ export default function Directory({ places }: { places: Place[] }) {
           return (
             <button key={key} aria-pressed={cat === key} onClick={() => setCat(cat === key ? '' : key)}
               className={openNow && n ? 'has-open' : undefined} disabled={openNow && !n && cat !== key}>
-              <span aria-hidden>{icon}</span> {name} ({n})
+              <span aria-hidden>{icon}</span> {name}{openNow && ` (${n})`}
             </button>
           )
         })}
