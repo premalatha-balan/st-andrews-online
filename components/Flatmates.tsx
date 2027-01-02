@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { db } from '../lib/db'
-import { KINDS, day, type Kind, type Message, type Post } from '../lib/board'
+import { KINDS, day, suits, type Kind, type Message, type Post } from '../lib/board'
 import PostSummary from './PostSummary'
 import LongText from './LongText'
 import { discard } from '../lib/photos'
@@ -90,8 +90,11 @@ export default function Flatmates() {
     load()
   }
 
-  const mine = posts.filter((p) => p.owner === user?.id)
-  const others = posts.filter((p) => p.owner !== user?.id && p.status === 'approved' && new Date(p.expires_at) > new Date() && (filter === 'all' || p.kind === filter))
+  const live = (p: Post) => p.status === 'approved' && new Date(p.expires_at) > new Date()
+  // Your own posts are listed whatever their state; other people's only once approved.
+  const listed = posts.filter((p) => (p.owner === user?.id || live(p)) && (filter === 'all' || p.kind === filter))
+  const matchesFor = (p: Post) => posts.filter((o) => o.owner !== user?.id && live(o) && suits(p, o))
+  const show = (id: number) => { setFilter('all'); setTimeout(() => document.getElementById(`post-${id}`)?.scrollIntoView({ behavior: 'smooth' }), 0) }
 
   return (
     <article>
@@ -122,16 +125,27 @@ export default function Flatmates() {
           {ready && !allowed && <p>The board is not open yet. We are still testing it.</p>}
           {ready && allowed && (
             <>
+              <div className="chips" role="group" aria-label="Show">
+                {(['all', ...Object.keys(KINDS)] as (Kind | 'all')[]).map((k) => (
+                  <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{k === 'all' ? 'All' : k === 'looking' ? 'Wanted' : KINDS[k]}</button>
+                ))}
+              </div>
               <details className="report">
                 <summary>Add a post</summary>
                 <PostForm userId={user.id} onSaved={saved} />
               </details>
 
-              {!!mine.length && <h2>Your posts</h2>}
-              {mine.map((p) => (
-                <div key={p.id} className="card post">
+              {!listed.length && <p className="none">Nothing here yet.</p>}
+              {listed.map((p) => p.owner === user.id ? (
+                <div key={p.id} id={`post-${p.id}`} className="card post mine">
+                  <span className="small">Your post · {p.status === 'pending' ? 'only you can see it until it has been checked' : p.status === 'rejected' ? 'not accepted' : live(p) ? `live until ${day(p.expires_at)}` : 'expired'}</span>
                   <PostSummary p={p} />
-                  <span className="small">{p.status === 'pending' ? 'Waiting to be checked' : p.status === 'rejected' ? 'Not accepted' : new Date(p.expires_at) > new Date() ? `Live until ${day(p.expires_at)}` : 'Expired'}</span>
+                  {!!matchesFor(p).length && (
+                    <div className="matches">
+                      <strong>Possible matches</strong>
+                      {matchesFor(p).map((o) => <button key={o.id} type="button" onClick={() => show(o.id)}>{o.kind === 'looking' ? 'Wanted' : KINDS[o.kind]} · {o.area} · £{o.rent}</button>)}
+                    </div>
+                  )}
                   {messages.filter((m) => m.post_id === p.id).map((m) => (
                     <blockquote key={m.id}>
                       <LongText text={m.body} />
@@ -149,17 +163,8 @@ export default function Flatmates() {
                     <button onClick={() => remove(p.id)}>Delete post</button>
                   </div>
                 </div>
-              ))}
-
-              <h2>Posts</h2>
-              <div className="chips">
-                {(['all', ...Object.keys(KINDS)] as (Kind | 'all')[]).map((k) => (
-                  <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{k === 'all' ? 'All' : KINDS[k]}</button>
-                ))}
-              </div>
-              {!others.length && <p className="none">Nothing here yet.</p>}
-              {others.map((p) => (
-                <div key={p.id} className="card post">
+              ) : (
+                <div key={p.id} id={`post-${p.id}`} className="card post">
                   <PostSummary p={p} />
                   {messages.some((m) => m.post_id === p.id) && <span className="small">You have sent a message about this.</span>}
                   <details className="report">

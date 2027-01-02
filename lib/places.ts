@@ -33,6 +33,9 @@ const KINDS: Record<string, [string, string]> = {
   'amenity=fuel': ['travel', 'Petrol station'], 'amenity=taxi': ['travel', 'Taxi rank'],
 }
 
+// Laundry rooms inside University halls, which the public cannot use.
+const HALLS = ['n14389139411', 'n14389139412', 'w137111217']
+
 const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 export function getPlaces(): Place[] {
@@ -42,7 +45,7 @@ export function getPlaces(): Place[] {
     const known = KINDS[kind]
     if (!known) throw new Error(`No category for ${kind} (${name})`)
     return {
-      id, slug: `${slugify(name)}-${id}`, name, category: known[0], label: known[1],
+      id, slug: `${slugify(name)}-${id}`, name, category: known[0], label: HALLS.includes(id) ? 'Halls laundry, University students only' : known[1],
       lat: Number(lat), lon: Number(lon), address: address === 'St Andrews' ? '' : address,
       hours: hours === 'closed' ? '' : hours, closed: hours === 'closed', phone, website,
     }

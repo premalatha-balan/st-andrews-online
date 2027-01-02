@@ -7,7 +7,7 @@ const HMO = { yes: 'HMO licence: yes', no: 'HMO licence: no', unsure: 'HMO licen
 export default function PostSummary({ p }: { p: Post }) {
   return (
     <>
-      <strong>{KINDS[p.kind]} · {p.area}</strong>
+      <strong><span className={`tag ${p.kind}`}>{p.kind === 'looking' ? 'Wanted' : KINDS[p.kind] + (p.kind === 'whole' ? ' available' : '')}</span> {p.area}</strong>
       <span>£{p.rent} a month{p.kind === 'whole' ? ` for the whole property, ${p.bedrooms} bedrooms` : p.kind === 'looking' ? ' budget' : ' for the room'} · from {day(p.available_from)}</span>
       <LongText text={p.details} />
       <Photos paths={p.photos} />

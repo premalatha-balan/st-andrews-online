@@ -4,6 +4,7 @@ import Map from './Map'
 import OpenBadge from './OpenBadge'
 import ReportForm from './ReportForm'
 import { applyCorrections, getCorrections } from '../lib/db'
+import { readable } from '../lib/open'
 import type { Place } from '../lib/types'
 
 export default function PlaceDetails({ place }: { place: Place }) {
@@ -21,7 +22,7 @@ export default function PlaceDetails({ place }: { place: Place }) {
       </p>
       <dl>
         <dt>Address</dt><dd>{p.address ? `${p.address}, St Andrews` : 'See the map'}</dd>
-        <dt>Opening hours</dt><dd>{p.hours ? p.hours.split('; ').map((h) => <div key={h}>{h}</div>) : 'Not confirmed yet'}</dd>
+        <dt>Opening hours</dt><dd>{p.hours ? readable(p.hours).split('; ').map((h) => <div key={h}>{h}</div>) : 'Not confirmed yet'}</dd>
         {p.phone && <><dt>Phone</dt><dd><a href={`tel:${p.phone.replace(/\s/g, '')}`}>{p.phone}</a></dd></>}
         {site && <><dt>Website</dt><dd><a href={site}>{site.split('/')[2].replace('www.', '')}</a></dd></>}
       </dl>

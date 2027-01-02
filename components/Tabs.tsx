@@ -1,7 +1,7 @@
 'use client'
 import { usePathname } from 'next/navigation'
 
-const TABS = [['/', 'Places'], ['/flatmates/', 'Flatmates']]
+const TABS = [['/', 'Shops & services'], ['/flatmates/', 'Flatmates']]
 
 export default function Tabs() {
   const path = usePathname()
