@@ -13,6 +13,8 @@ h1 { font-size:clamp(1.5rem,4vw,2.1rem); line-height:1.2; margin:8px 0 }
 .search:focus { border-color:var(--brand); outline:none }
 .chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 }
 .chips button { font:inherit; font-size:14px; padding:8px 12px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink); cursor:pointer }
+.chips button.has-open { background:#dcf3e3; border-color:#14622e; color:#14622e; font-weight:600 }
+.chips button:disabled { opacity:.4; cursor:default }
 .chips button[aria-pressed="true"] { background:var(--brand); border-color:var(--brand); color:#fff }
 .toggle { display:inline-flex; gap:8px; align-items:center }
 .split { display:flex; flex-direction:column; gap:16px }
