@@ -27,7 +27,6 @@ create table public.posts (
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default now() + interval '30 days',
-  constraint let_details check (kind = 'looking' or (reg_number is not null and epc is not null and hmo is not null)),
   constraint whole_bedrooms check (kind <> 'whole' or bedrooms is not null)
 );
 

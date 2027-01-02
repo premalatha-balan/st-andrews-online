@@ -8,7 +8,7 @@ export default function PostSummary({ p }: { p: Post }) {
       <strong>{KINDS[p.kind]} · {p.area}</strong>
       <span>£{p.rent} a month{p.kind === 'whole' ? ` for the whole property, ${p.bedrooms} bedrooms` : p.kind === 'looking' ? ' budget' : ' for the room'} · from {day(p.available_from)}</span>
       <span className="text">{p.details}</span>
-      {p.kind !== 'looking' && <span className="small">Landlord registration: {p.reg_number} · EPC {p.epc} · {HMO[p.hmo ?? 'unsure']}</span>}
+      {p.kind !== 'looking' && <span className="small">Landlord registration: {p.reg_number ?? 'not given'} · EPC: {p.epc ?? 'not given'} · {p.hmo ? HMO[p.hmo] : 'HMO licence: not given'}</span>}
     </>
   )
 }

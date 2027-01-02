@@ -45,7 +45,7 @@ export default function BoardAdmin() {
       {waiting.map((p) => (
         <div key={p.id} className="card post">
           <PostSummary p={p} />
-          {p.kind !== 'looking' && <span className="small">Check the number on the <a href="https://www.landlordregistrationscotland.gov.uk">Landlord Register</a> before approving.</span>}
+          {p.kind !== 'looking' && p.reg_number && <span className="small">Check the number on the <a href="https://www.landlordregistrationscotland.gov.uk">Landlord Register</a> before approving.</span>}
           <div className="actions"><button onClick={() => decide(p.id, 'approved')}>Approve</button><button onClick={() => decide(p.id, 'rejected')}>Reject</button></div>
         </div>
       ))}

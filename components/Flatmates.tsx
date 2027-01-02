@@ -62,7 +62,7 @@ export default function Flatmates() {
     const { error } = await db!.from('posts').insert({
       kind, area: text('area'), rent: Number(text('rent')), available_from: text('available_from'), details: text('details'),
       bedrooms: kind === 'whole' ? Number(text('bedrooms')) : null,
-      reg_number: let_ ? text('reg_number') : null, epc: let_ ? text('epc') : null, hmo: let_ ? text('hmo') : null,
+      reg_number: (let_ && text('reg_number')) || null, epc: (let_ && text('epc')) || null, hmo: (let_ && text('hmo')) || null,
     })
     if (error) return setNote(`That did not save. You can have three posts at a time. (${error.message})`)
     form.reset()
@@ -138,12 +138,13 @@ export default function Flatmates() {
                   {kind === 'whole' && <label>Number of bedrooms<input name="bedrooms" type="number" min={1} max={20} required /></label>}
                   {kind !== 'looking' && (
                     <>
-                      <label>Landlord registration number, or “landlord registration pending”<input name="reg_number" required minLength={5} maxLength={60} /></label>
-                      <label>Energy rating (EPC)
-                        <select name="epc" required defaultValue=""><option value="" disabled>Choose</option>{[...'ABCDEFG'].map((x) => <option key={x}>{x}</option>)}</select>
+                      <p className="small">In Scotland, adverts for a let should show the landlord registration number and EPC rating. Add them if you can.</p>
+                      <label>Landlord registration number, or “landlord registration pending” (optional)<input name="reg_number" minLength={5} maxLength={60} /></label>
+                      <label>Energy rating (EPC) (optional)
+                        <select name="epc" defaultValue=""><option value="">Choose</option>{[...'ABCDEFG'].map((x) => <option key={x}>{x}</option>)}</select>
                       </label>
-                      <label>Does it have an HMO licence?
-                        <select name="hmo" required defaultValue=""><option value="" disabled>Choose</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">I do not know</option></select>
+                      <label>Does it have an HMO licence? (optional)
+                        <select name="hmo" defaultValue=""><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">I do not know</option></select>
                       </label>
                     </>
                   )}
