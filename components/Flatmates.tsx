@@ -4,7 +4,8 @@ import { db } from '../lib/db'
 import { KINDS, day, type Kind, type Message, type Post } from '../lib/board'
 import PostSummary from './PostSummary'
 import LongText from './LongText'
-import { MAX_PHOTOS, discard, upload } from '../lib/photos'
+import { discard } from '../lib/photos'
+import PostForm from './PostForm'
 
 const REGISTER = 'https://www.landlordregistrationscotland.gov.uk'
 
@@ -16,9 +17,8 @@ export default function Flatmates() {
   const [posts, setPosts] = useState<Post[]>([])
   const [messages, setMessages] = useState<Message[]>([])
   const [filter, setFilter] = useState<Kind | 'all'>('all')
-  const [kind, setKind] = useState<Kind>('room')
+  const [editing, setEditing] = useState<number | null>(null)
   const [note, setNote] = useState('')
-  const [sending, setSending] = useState(false)
 
   const load = useCallback(async () => {
     const [can, p, m] = await Promise.all([
@@ -59,31 +59,8 @@ export default function Flatmates() {
     setNote(error ? error.message : 'Check your email for the sign-in link.')
   }
 
-  async function add(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const form = e.currentTarget
-    const f = new FormData(form)
-    const text = (k: string) => String(f.get(k) ?? '').trim()
-    const let_ = kind !== 'looking'
-    const files = f.getAll('photos').filter((x): x is File => x instanceof File && x.size > 0)
-    if (files.length > MAX_PHOTOS) return setNote(`Please choose up to ${MAX_PHOTOS} photos.`)
-    setSending(true)
-    setNote(files.length ? 'Uploading photos…' : '')
-    let photos: string[] = []
-    try { photos = await upload(files, user!.id) } catch (err) {
-      setSending(false)
-      return setNote(`A photo did not upload. Try a different one. (${(err as Error).message})`)
-    }
-    const { error } = await db!.from('posts').insert({
-      photos,
-      kind, area: text('area'), rent: Number(text('rent')), available_from: text('available_from'), details: text('details'),
-      bedrooms: kind === 'whole' ? Number(text('bedrooms')) : null,
-      reg_number: (let_ && text('reg_number')) || null, epc: (let_ && text('epc')) || null, hmo: (let_ && text('hmo')) || null,
-    })
-    setSending(false)
-    if (error) await discard(photos)
-    if (error) return setNote(`That did not save. You can have three posts at a time. (${error.message})`)
-    form.reset()
+  function saved() {
+    setEditing(null)
     setNote('Sent. Your post will appear once it has been checked.')
     load()
   }
@@ -147,32 +124,7 @@ export default function Flatmates() {
             <>
               <details className="report">
                 <summary>Add a post</summary>
-                <form onSubmit={add}>
-                  <label>What are you posting?
-                    <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-                  </label>
-                  <label>Rough area (not the exact address)<input name="area" required minLength={2} maxLength={60} /></label>
-                  <label>{kind === 'looking' ? 'Your budget, £ a month' : kind === 'whole' ? 'Rent for the whole property, £ a month' : 'Rent for the room, £ a month'}<input name="rent" type="number" min={1} max={20000} required /></label>
-                  <label>Available or needed from<input name="available_from" type="date" required /></label>
-                  {kind === 'whole' && <label>Number of bedrooms<input name="bedrooms" type="number" min={1} max={20} required /></label>}
-                  {kind !== 'looking' && (
-                    <>
-                      <p className="small">In Scotland, adverts for a let should show the landlord registration number and EPC rating. Add them if you can.</p>
-                      <label>Landlord registration number, or “landlord registration pending” (optional)<input name="reg_number" minLength={5} maxLength={60} /></label>
-                      <label>Energy rating (EPC) (optional)
-                        <select name="epc" defaultValue=""><option value="">Choose</option>{[...'ABCDEFG'].map((x) => <option key={x}>{x}</option>)}</select>
-                      </label>
-                      <label>Does it have an HMO licence? (optional)
-                        <select name="hmo" defaultValue=""><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">I do not know</option></select>
-                      </label>
-                    </>
-                  )}
-                  <label>A few lines about it<textarea name="details" required minLength={10} rows={4} /></label>
-                  <label>Photos (optional, up to {MAX_PHOTOS})<input name="photos" type="file" accept="image/*" multiple /></label>
-                  <p className="small">Only upload your own photos, without people, names or documents in them.</p>
-                  <p className="small">Do not include your phone number, email or exact address. Posts are checked first and last 30 days.</p>
-                  <button disabled={sending}>{sending ? 'Sending…' : 'Send for checking'}</button>
-                </form>
+                <PostForm userId={user.id} onSaved={saved} />
               </details>
 
               {!!mine.length && <h2>Your posts</h2>}
@@ -186,7 +138,16 @@ export default function Flatmates() {
                       <span className="small">From <a href={`mailto:${m.sender_email}`}>{m.sender_email}</a>, {day(m.created_at)}. <button onClick={() => flag(p.id, m.id)}>Report message</button></span>
                     </blockquote>
                   ))}
-                  <div className="actions"><button onClick={() => remove(p.id)}>Delete post</button></div>
+                  {editing === p.id && (
+                    <div className="report">
+                      <p className="small">Once saved, your post is hidden from others until it has been checked again.</p>
+                      <PostForm userId={user.id} post={p} onSaved={saved} />
+                    </div>
+                  )}
+                  <div className="actions">
+                    <button onClick={() => setEditing(editing === p.id ? null : p.id)}>{editing === p.id ? 'Cancel' : 'Edit post'}</button>
+                    <button onClick={() => remove(p.id)}>Delete post</button>
+                  </div>
                 </div>
               ))}
 

@@ -57,3 +57,4 @@ blockquote { margin:6px 0; padding:8px 12px; border-left:3px solid var(--brand);
 article button.more:not(#x) { border:0; padding:0; background:none; font-size:inherit }
 .photos { display:flex; gap:6px; overflow-x:auto; margin:6px 0 }
 .photos img { width:120px; height:90px; object-fit:cover; border-radius:8px; display:block }
+.kept { display:flex; align-items:center; gap:10px }
