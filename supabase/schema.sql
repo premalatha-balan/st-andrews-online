@@ -30,6 +30,7 @@ alter table public.admins enable row level security;
 alter table public.reports enable row level security;
 alter table public.corrections enable row level security;
 
+revoke all on public.admins, public.reports, public.corrections from anon, authenticated;
 grant insert on public.reports to anon, authenticated;
 grant select, update on public.reports to authenticated;
 grant select on public.corrections to anon, authenticated;
