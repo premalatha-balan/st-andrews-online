@@ -13,6 +13,7 @@ export default function Map({ places, zoom = 15 }: { places: Place[]; zoom?: num
       if (gone || !el.current) return
       if (!state.current) {
         const map = L.map(el.current).setView([56.3398, -2.7967], zoom)
+        map.attributionControl.setPrefix(false)
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19, attribution: '&copy; OpenStreetMap contributors',
         }).addTo(map)
