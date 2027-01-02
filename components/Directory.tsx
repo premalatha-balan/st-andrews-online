@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Map from './Map'
 import { CATEGORIES, type Place } from '../lib/types'
 import { isOpen } from '../lib/open'
+import { applyCorrections, getCorrections } from '../lib/db'
 
 const plain = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '')
 // words people type -> words in our listings
@@ -12,7 +13,11 @@ const ALIASES: Record<string, string> = {
   parcel: 'post', printing: 'print', sim: 'mobile phones',
 }
 
-export default function Directory({ places }: { places: Place[] }) {
+export default function Directory({ places: listed }: { places: Place[] }) {
+  const [places, setPlaces] = useState(listed)
+  useEffect(() => {
+    getCorrections().then((c) => setPlaces(applyCorrections(listed, c).filter((p) => !p.closed)))
+  }, [listed])
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('')
   const [openNow, setOpenNow] = useState(false)

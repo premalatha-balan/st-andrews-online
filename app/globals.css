@@ -37,3 +37,11 @@ dd { margin:0 }
 .badge { font-size:13px; padding:2px 8px; border-radius:999px; margin-left:6px }
 .badge.open { background:#dcf3e3; color:#14622e }
 .badge.shut { background:#eee; color:#555 }
+.report { margin:14px 0 }
+.report summary { cursor:pointer; color:var(--brand) }
+.report label { display:block; margin:10px 0; font-weight:600 }
+.report select, .report textarea, .report input { display:block; width:100%; margin-top:4px; padding:10px; font:inherit; font-weight:400; border:1px solid var(--line); border-radius:8px }
+.report button { font:inherit; padding:10px 16px; border:1px solid var(--brand); border-radius:8px; background:var(--card); color:var(--brand); cursor:pointer }
+.report .trap { position:absolute; left:-9999px; width:1px }
+.card { display:flex; flex-direction:column; gap:4px; padding:14px; background:var(--card); border:1px solid var(--line); border-radius:10px }
+.card .actions { margin:6px 0 0 }

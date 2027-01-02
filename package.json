@@ -9,6 +9,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "leaflet": "^1.9.4",
     "next": "^16.5.3",
     "opening_hours": "^3.17.0",
