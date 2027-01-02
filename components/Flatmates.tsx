@@ -4,6 +4,7 @@ import { db } from '../lib/db'
 import { KINDS, day, type Kind, type Message, type Post } from '../lib/board'
 import PostSummary from './PostSummary'
 import LongText from './LongText'
+import { MAX_PHOTOS, discard, upload } from '../lib/photos'
 
 const REGISTER = 'https://www.landlordregistrationscotland.gov.uk'
 
@@ -17,6 +18,7 @@ export default function Flatmates() {
   const [filter, setFilter] = useState<Kind | 'all'>('all')
   const [kind, setKind] = useState<Kind>('room')
   const [note, setNote] = useState('')
+  const [sending, setSending] = useState(false)
 
   const load = useCallback(async () => {
     const [can, p, m] = await Promise.all([
@@ -44,6 +46,9 @@ export default function Flatmates() {
     return () => data.subscription.unsubscribe()
   }, [load])
 
+  // Bring messages into view, since the forms can be far below them.
+  useEffect(() => { if (note) document.querySelector('[role=status]')?.scrollIntoView({ block: 'nearest' }) }, [note])
+
   if (!db) return <p>The board is not set up yet.</p>
   const here = () => `${location.origin}/flatmates/`
 
@@ -60,11 +65,23 @@ export default function Flatmates() {
     const f = new FormData(form)
     const text = (k: string) => String(f.get(k) ?? '').trim()
     const let_ = kind !== 'looking'
+    const files = f.getAll('photos').filter((x): x is File => x instanceof File && x.size > 0)
+    if (files.length > MAX_PHOTOS) return setNote(`Please choose up to ${MAX_PHOTOS} photos.`)
+    setSending(true)
+    setNote(files.length ? 'Uploading photos…' : '')
+    let photos: string[] = []
+    try { photos = await upload(files, user!.id) } catch (err) {
+      setSending(false)
+      return setNote(`A photo did not upload. Try a different one. (${(err as Error).message})`)
+    }
     const { error } = await db!.from('posts').insert({
+      photos,
       kind, area: text('area'), rent: Number(text('rent')), available_from: text('available_from'), details: text('details'),
       bedrooms: kind === 'whole' ? Number(text('bedrooms')) : null,
       reg_number: (let_ && text('reg_number')) || null, epc: (let_ && text('epc')) || null, hmo: (let_ && text('hmo')) || null,
     })
+    setSending(false)
+    if (error) await discard(photos)
     if (error) return setNote(`That did not save. You can have three posts at a time. (${error.message})`)
     form.reset()
     setNote('Sent. Your post will appear once it has been checked.')
@@ -90,6 +107,7 @@ export default function Flatmates() {
 
   async function remove(post: number) {
     if (!window.confirm('Delete this post and its messages?')) return
+    await discard(posts.find((p) => p.id === post)?.photos ?? [])
     const { error } = await db!.from('posts').delete().eq('id', post)
     if (error) return setNote(error.message)
     load()
@@ -150,8 +168,10 @@ export default function Flatmates() {
                     </>
                   )}
                   <label>A few lines about it<textarea name="details" required minLength={10} rows={4} /></label>
+                  <label>Photos (optional, up to {MAX_PHOTOS})<input name="photos" type="file" accept="image/*" multiple /></label>
+                  <p className="small">Only upload your own photos, without people, names or documents in them.</p>
                   <p className="small">Do not include your phone number, email or exact address. Posts are checked first and last 30 days.</p>
-                  <button>Send for checking</button>
+                  <button disabled={sending}>{sending ? 'Sending…' : 'Send for checking'}</button>
                 </form>
               </details>
 
