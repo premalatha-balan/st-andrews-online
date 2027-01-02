@@ -1,4 +1,5 @@
 import './globals.css'
+import Tabs from '../components/Tabs'
 import type { Metadata, Viewport } from 'next'
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en-GB">
       <body>
         <header><a href="/">St Andrews Online</a><a href="/about/">About</a></header>
+        <Tabs />
         <main>{children}</main>
         <footer>
           Listing data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL).
