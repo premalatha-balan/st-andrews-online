@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import OpeningHours from 'opening_hours'
 import { db } from '../lib/db'
+import BoardAdmin from './BoardAdmin'
 
 type Report = { id: number; place_id: string; place_name: string; kind: string; message: string; created_at: string }
 
@@ -83,6 +84,7 @@ export default function Admin() {
           </div>
         </form>
       ))}
+      <BoardAdmin />
     </article>
   )
 }

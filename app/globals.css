@@ -45,3 +45,11 @@ dd { margin:0 }
 .report .trap { position:absolute; left:-9999px; width:1px }
 .card { display:flex; flex-direction:column; gap:4px; padding:14px; background:var(--card); border:1px solid var(--line); border-radius:10px }
 .card .actions { margin:6px 0 0 }
+article button:not([class]) { font:inherit; font-size:14px; padding:6px 12px; border:1px solid var(--brand); border-radius:8px; background:var(--card); color:var(--brand); cursor:pointer }
+.report > button { margin:6px 0 }
+.post { margin-bottom:10px }
+.post .text, blockquote .text { white-space:pre-wrap; overflow-wrap:anywhere }
+.post span, blockquote span { display:block }
+blockquote { margin:6px 0; padding:8px 12px; border-left:3px solid var(--brand); background:var(--bg) }
+.safety { padding:10px 14px; background:#fff6e0; border:1px solid #e6c874; border-radius:10px; font-size:14px }
+.safety ul { margin:4px 0; padding-left:18px }
