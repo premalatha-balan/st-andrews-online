@@ -19,19 +19,27 @@ export default function Flatmates() {
   const [filter, setFilter] = useState<Kind | 'all'>('all')
   const [editing, setEditing] = useState<number | null>(null)
   const [note, setNote] = useState('')
+  const [offline, setOffline] = useState(false)
 
   const load = useCallback(async () => {
-    const [can, p, m] = await Promise.all([
+    const fetchAll = () => Promise.all([
       db!.rpc('can_use_board'),
       db!.from('posts').select('*').order('created_at', { ascending: false }),
       db!.from('messages').select('*').order('created_at'),
     ])
-    const error = can.error ?? p.error ?? m.error
-    if (error) setNote(error.message)
+    // Phones often drop a request just as they wake or switch apps, so try again before saying anything.
+    let [can, p, m] = await fetchAll()
+    if (can.error ?? p.error ?? m.error) {
+      await new Promise((ok) => setTimeout(ok, 1500))
+      ;[can, p, m] = await fetchAll()
+    }
+    const failed = Boolean(can.error ?? p.error ?? m.error)
+    setOffline(failed)
+    setReady(true)
+    if (failed) return // keep whatever is already on screen
     setAllowed(can.data === true)
     setPosts(p.data ?? [])
     setMessages(m.data ?? [])
-    setReady(true)
   }, [])
 
   useEffect(() => {
@@ -109,6 +117,7 @@ export default function Flatmates() {
         </ul>
       </div>
       <p role="status">{note}</p>
+      {offline && <p>We could not connect just now. Check your signal, then <button type="button" onClick={load}>try again</button></p>}
 
       {!user && (
         <div className="report">
@@ -122,7 +131,7 @@ export default function Flatmates() {
       {user && (
         <>
           <p className="small">Signed in as {user.email}. <button onClick={() => db!.auth.signOut().then(() => { setPosts([]); setMessages([]); setReady(false) })}>Sign out</button></p>
-          {ready && !allowed && <p>The board is not open yet. We are still testing it.</p>}
+          {ready && !allowed && !offline && <p>The board is not open yet. We are still testing it.</p>}
           {ready && allowed && (
             <>
               <div className="chips" role="group" aria-label="Show">
