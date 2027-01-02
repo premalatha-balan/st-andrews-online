@@ -1,4 +1,5 @@
 import { KINDS, day, type Post } from '../lib/board'
+import LongText from './LongText'
 
 const HMO = { yes: 'HMO licence: yes', no: 'HMO licence: no', unsure: 'HMO licence: not known' } as Record<string, string>
 
@@ -7,7 +8,7 @@ export default function PostSummary({ p }: { p: Post }) {
     <>
       <strong>{KINDS[p.kind]} · {p.area}</strong>
       <span>£{p.rent} a month{p.kind === 'whole' ? ` for the whole property, ${p.bedrooms} bedrooms` : p.kind === 'looking' ? ' budget' : ' for the room'} · from {day(p.available_from)}</span>
-      <span className="text">{p.details}</span>
+      <LongText text={p.details} />
       {p.kind !== 'looking' && <span className="small">Landlord registration: {p.reg_number ?? 'not given'} · EPC: {p.epc ?? 'not given'} · {p.hmo ? HMO[p.hmo] : 'HMO licence: not given'}</span>}
     </>
   )

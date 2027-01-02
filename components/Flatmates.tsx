@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { db } from '../lib/db'
 import { KINDS, day, type Kind, type Message, type Post } from '../lib/board'
 import PostSummary from './PostSummary'
+import LongText from './LongText'
 
 const REGISTER = 'https://www.landlordregistrationscotland.gov.uk'
 
@@ -148,7 +149,7 @@ export default function Flatmates() {
                       </label>
                     </>
                   )}
-                  <label>A few lines about it<textarea name="details" required minLength={10} maxLength={1000} rows={4} /></label>
+                  <label>A few lines about it<textarea name="details" required minLength={10} rows={4} /></label>
                   <p className="small">Do not include your phone number, email or exact address. Posts are checked first and last 30 days.</p>
                   <button>Send for checking</button>
                 </form>
@@ -161,7 +162,7 @@ export default function Flatmates() {
                   <span className="small">{p.status === 'pending' ? 'Waiting to be checked' : p.status === 'rejected' ? 'Not accepted' : new Date(p.expires_at) > new Date() ? `Live until ${day(p.expires_at)}` : 'Expired'}</span>
                   {messages.filter((m) => m.post_id === p.id).map((m) => (
                     <blockquote key={m.id}>
-                      <span className="text">{m.body}</span>
+                      <LongText text={m.body} />
                       <span className="small">From <a href={`mailto:${m.sender_email}`}>{m.sender_email}</a>, {day(m.created_at)}. <button onClick={() => flag(p.id, m.id)}>Report message</button></span>
                     </blockquote>
                   ))}
@@ -183,7 +184,7 @@ export default function Flatmates() {
                   <details className="report">
                     <summary>I’m interested</summary>
                     <form onSubmit={(e) => message(e, p.id)}>
-                      <label>Your message<textarea name="body" required maxLength={1000} rows={3} /></label>
+                      <label>Your message<textarea name="body" required rows={3} /></label>
                       <p className="small">The person who posted will see your email address ({user.email}) so they can reply.</p>
                       <button>Send</button>
                     </form>

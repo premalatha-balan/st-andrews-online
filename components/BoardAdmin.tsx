@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { db } from '../lib/db'
 import type { Message, Post } from '../lib/board'
 import PostSummary from './PostSummary'
+import LongText from './LongText'
 
 type Flag = { id: number; post_id: number; message_id: number | null; reason: string }
 
@@ -55,7 +56,7 @@ export default function BoardAdmin() {
         return (
           <div key={f.id} className="card post">
             {p && <PostSummary p={p} />}
-            {f.message_id && <blockquote><span className="text">{messages.find((m) => m.id === f.message_id)?.body}</span><span className="small">{messages.find((m) => m.id === f.message_id)?.sender_email}</span></blockquote>}
+            {f.message_id && <blockquote><LongText text={messages.find((m) => m.id === f.message_id)?.body ?? ''} /><span className="small">{messages.find((m) => m.id === f.message_id)?.sender_email}</span></blockquote>}
             <span>Reason: {f.reason}</span>
             <div className="actions"><button onClick={() => decide(f.post_id, 'rejected')}>Take post down</button><button onClick={() => handled(f.id)}>Mark dealt with</button></div>
           </div>

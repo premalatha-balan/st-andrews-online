@@ -20,7 +20,7 @@ create table public.posts (
   rent int not null check (rent between 1 and 20000),
   available_from date not null,
   bedrooms int check (bedrooms between 1 and 20),
-  details text not null check (char_length(details) between 10 and 1000),
+  details text not null check (char_length(details) between 10 and 20000),
   reg_number text check (char_length(reg_number) between 5 and 60),
   epc text check (epc in ('A','B','C','D','E','F','G')),
   hmo text check (hmo in ('yes','no','unsure')),
@@ -35,7 +35,7 @@ create table public.messages (
   post_id bigint not null references public.posts on delete cascade,
   sender uuid not null default auth.uid() references auth.users on delete cascade,
   sender_email text not null default (auth.jwt() ->> 'email'),
-  body text not null check (char_length(body) between 1 and 1000),
+  body text not null check (char_length(body) between 1 and 20000),
   created_at timestamptz not null default now()
 );
 
