@@ -5,7 +5,7 @@ import OpenBadge from './OpenBadge'
 import ReportForm from './ReportForm'
 import { applyCorrections, getCorrections } from '../lib/db'
 import { readable } from '../lib/open'
-import type { Place } from '../lib/types'
+import { CATEGORIES, type Place } from '../lib/types'
 
 export default function PlaceDetails({ place }: { place: Place }) {
   const [p, setPlace] = useState(place)
@@ -17,6 +17,7 @@ export default function PlaceDetails({ place }: { place: Place }) {
   const site = /^https?:\/\/\S+$/.test(p.website) ? p.website : ''
   return (
     <>
+      <div className="pic big" aria-hidden>{CATEGORIES.find((c) => c[0] === p.category)![2]}</div>
       <p className="lead">{p.label}{' '}
         {p.closed ? <span className="badge shut">Permanently closed</span> : <OpenBadge hours={p.hours} lat={p.lat} lon={p.lon} />}
       </p>

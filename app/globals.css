@@ -74,3 +74,9 @@ article button.more:not(#x) { border:0; padding:0; background:none; font-size:in
 .when-box .actions { margin:4px 0 0 }
 .when-box .actions button { font:inherit; padding:6px 12px; border:1px solid var(--brand); border-radius:8px; background:var(--card); color:var(--brand); cursor:pointer }
 footer { padding-bottom:80px }
+
+/* Category icon where a shop photo will go */
+.pic { display:flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:10px; background:var(--bg); border:1px solid var(--line); font-style:normal; font-size:28px }
+.list a { position:relative; padding-right:80px; min-height:82px }
+.list .pic { position:absolute; right:12px; top:12px }
+.pic.big { float:right; width:88px; height:88px; font-size:44px; margin:0 0 8px 12px }

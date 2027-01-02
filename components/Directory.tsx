@@ -87,6 +87,7 @@ export default function Directory({ places: listed }: { places: Place[] }) {
           {shown.map((p) => (
             <li key={p.id}>
               <a href={`/place/${p.slug}/`}>
+                <i className="pic" aria-hidden>{CATEGORIES.find((c) => c[0] === p.category)![2]}</i>
                 <strong>{p.name}</strong>
                 <span>{p.label}{p.address && ` · ${p.address}`}</span>
                 <span className="hours">{p.hours ? readable(p.hours) : 'Opening hours not confirmed'}</span>
